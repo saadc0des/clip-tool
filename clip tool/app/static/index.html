@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto-Clip Studio AI | Free YouTube Short-Form Generator</title>
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Header -->
+        <header class="navbar glass">
+            <div class="brand">
+                <div class="logo-icon"><i class="fa-solid fa-scissors"></i></div>
+                <div class="brand-text">
+                    <h1>Auto-Clip <span>Studio AI</span></h1>
+                    <p>Free Automated Short-Form Content Generator</p>
+                </div>
+            </div>
+            <div class="nav-actions">
+                <button id="history-btn" class="btn btn-secondary"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+                <button id="quota-btn" class="btn btn-secondary"><i class="fa-solid fa-chart-pie"></i> Quota Tracker</button>
+                <button id="settings-btn" class="btn btn-outline"><i class="fa-solid fa-gear"></i> Settings</button>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Column: Input & Candidate Review -->
+            <section class="left-panel">
+                
+                <!-- URL Input Card -->
+                <div class="card glass">
+                    <div class="card-header">
+                        <h2><i class="fa-brands fa-youtube icon-yt"></i> Paste YouTube Video Link</h2>
+                        <span class="badge badge-free"><i class="fa-solid fa-bolt"></i> 100% Free Tier Pipeline</span>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-link input-icon"></i>
+                            <input type="text" id="yt-url-input" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+                        </div>
+                        <button id="analyze-btn" class="btn btn-primary">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze & Find Clips
+                        </button>
+                    </div>
+
+                    <!-- Batch Toggle -->
+                    <div class="batch-toggle-row">
+                        <label class="switch-label">
+                            <input type="checkbox" id="batch-mode-toggle">
+                            <span class="slider round"></span>
+                            <span class="toggle-text">Batch Queue Mode (Process Multiple URLs)</span>
+                        </label>
+                    </div>
+
+                    <!-- Video Preview / Validation Info Box -->
+                    <div id="video-info-box" class="video-info-box hidden">
+                        <div class="video-info-content">
+                            <img id="info-thumb" src="" alt="Thumbnail" class="info-thumb">
+                            <div class="info-details">
+                                <h3 id="info-title">Video Title</h3>
+                                <p id="info-uploader" class="info-sub"><i class="fa-solid fa-user"></i> Channel Name</p>
+                                <div class="info-badges">
+                                    <span id="info-duration" class="badge badge-dark"><i class="fa-solid fa-clock"></i> 0:00</span>
+                                    <span id="info-est-time" class="badge badge-purple"><i class="fa-solid fa-hourglass-half"></i> Est: ~2 min</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Progress Bar -->
+                    <div id="progress-box" class="progress-box hidden">
+                        <div class="progress-header">
+                            <span id="progress-status-text">Analyzing video...</span>
+                            <span id="progress-percent-text">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Candidate Clips Ranked List -->
+                <div class="card glass candidates-card">
+                    <div class="card-header">
+                        <div>
+                            <h2><i class="fa-solid fa-fire"></i> Discovered Viral Candidate Clips</h2>
+                            <p class="card-sub">Ranked by predicted engagement & viral hook score</p>
+                        </div>
+                        <button id="render-selected-btn" class="btn btn-success hidden">
+                            <i class="fa-solid fa-clapperboard"></i> Edit & Render Selected Clips (<span id="selected-count">0</span>)
+                        </button>
+                    </div>
+
+                    <div id="candidates-container" class="candidates-list">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-film"></i>
+                            <p>No clips generated yet. Paste a YouTube link above to analyze!</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Right Column: Final Ready-to-Post Review Workspace -->
+            <section class="right-panel">
+                <div class="card glass exports-card">
+                    <div class="card-header">
+                        <div>
+                            <h2><i class="fa-solid fa-box-archive"></i> Ready-to-Post Workspace</h2>
+                            <p class="card-sub">Final 9:16 vertical videos with burned subtitles & human captions</p>
+                        </div>
+                        <button id="refresh-exports-btn" class="btn btn-icon"><i class="fa-solid fa-rotate-right"></i></button>
+                    </div>
+
+                    <!-- Exports List -->
+                    <div id="exports-container" class="exports-list">
+                        <div class="empty-state">
+                            <i class="fa-solid fa-video-slash"></i>
+                            <p>Rendered clips will appear here ready for manual review and upload.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Quota Tracker Modal / Drawer -->
+    <div id="quota-modal" class="modal hidden">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-gauge-high"></i> Free-Tier API Quota Monitor</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="quota-stats-body">
+                <p>Loading stats...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-sliders"></i> System Settings & API Keys</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Google Gemini API Key (Free tier from Google AI Studio)</label>
+                    <input type="password" id="gemini-key-input" placeholder="AIzaSy...">
+                </div>
+                <div class="form-group">
+                    <label>Groq API Key (Optional fallback)</label>
+                    <input type="password" id="groq-key-input" placeholder="gsk_...">
+                </div>
+                <button id="save-settings-btn" class="btn btn-primary">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="history-modal" class="modal hidden">
+        <div class="modal-content glass" style="width: 650px; max-height: 80vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Analysis Session History</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="history-list-body">
+                <p>Loading history...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
